@@ -25,6 +25,8 @@ ia/                           prácticas de IA sobre la base del proyecto (solo 
   text_to_sql/                Práctica 3: text-to-SQL con Open WebUI + Ollama
   groq_mcp/                   Práctica 4: Groq + MCP Toolbox + mcpo
   ia_lectura.sql              usuario de Neon de solo lectura para la IA
+powerbi/                      proyecto de Power BI (.pbip) del tablero
+mobile/                       app móvil Android (Capacitor), ver mobile/README.md
 ```
 
 Flujo del backend: **ruta → repositorio → Database**. La conexión usa las variables `DB_HOST`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`
@@ -162,6 +164,23 @@ API principal: Web Service del repositorio con:
 
 API auxiliar: otro Web Service del mismo repositorio con **Root Directory `aux_api`** · Build `npm install` · Start `npm start` ·
 variables `DB_HOST DB_PORT DB_USER DB_PASSWORD DB_NAME DB_SSL`, `SECRET_KEY` (**la misma** de la API principal) y `CORS_ORIGINS`. Ver `aux_api/README.md`.
+
+## RA1: informes, tablero y móvil
+
+### Informes (`/informes`)
+Búsqueda por rango de fechas, estado, categoría, ciudad y texto; descarga en PDF y Excel; envío por correo. Cada rol ve solo su alcance.
+Variables de entorno (ver `backend/.env.example`): `SMTP_HOST`, `SMTP_PUERTO`, `SMTP_USUARIO`, `SMTP_CLAVE`, `SMTP_REMITENTE`. Sin ellas el envío responde 503.
+
+### Tablero (`/tablero`)
+Power BI incrustado por iframe. Solo administrador y organizador. Variable: `POWERBI_URL` (debe empezar por `https://app.powerbi.com/`).
+Datos: ejecutar `backend/scripts/powerbi_vistas.sql` en la base (`psql -v clave=<clave nueva> -f ...`); crea la vista `vw_bi_tablero` y el rol de solo lectura `powerbi_lectura`. Guía: `docs/ra1/GUIA_POWER_BI.md`.
+Datos ficticios para demostración: `python backend/scripts/datos_demo.py`.
+
+### Móvil (`mobile/`)
+Capacitor 6 sobre la aplicación publicada. APK: workflow `.github/workflows/apk.yml` (Actions → Compilar APK) o Android Studio abriendo `mobile/android`. Ver `mobile/README.md`.
+
+### Pruebas
+`cd backend && TEST_DATABASE_URL=postgresql://usuario:clave@localhost:5432/pruebas pytest` (29 pruebas). La base de pruebas se borra y recrea en cada corrida; nunca apuntar a Neon.
 
 ## Mejoras futuras
 
