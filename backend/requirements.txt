@@ -12,6 +12,10 @@ PyJWT               # app/core/security.py: token de sesion (JWT)
 passlib[bcrypt]     # app/core/security.py: hash de contrasenas
 bcrypt==4.0.1       # version compatible con passlib
 
+# Reportes (app/core/archivos_reporte.py)
+reportlab           # PDF
+openpyxl            # Excel
+
 # Pruebas (tests/)
 httpx               # lo necesita el TestClient de FastAPI
 pytest
