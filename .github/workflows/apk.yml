@@ -1,0 +1,31 @@
+# Genera el APK de la app movil (Capacitor) en los servidores de GitHub y lo deja como archivo descargable.
+# Uso: pestaña Actions del repositorio -> "Compilar APK" -> Run workflow. Al terminar, descargar "conexion-escolar-apk" (sección Artifacts).
+name: Compilar APK
+on:
+  workflow_dispatch:
+  push:
+    paths: ["proyecto/mobile/**", ".github/workflows/apk.yml"]
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: proyecto/mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: proyecto/mobile/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - run: npm ci
+      - run: npx cap sync android
+      - run: chmod +x android/gradlew && cd android && ./gradlew assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: conexion-escolar-apk
+          path: proyecto/mobile/android/app/build/outputs/apk/debug/app-debug.apk

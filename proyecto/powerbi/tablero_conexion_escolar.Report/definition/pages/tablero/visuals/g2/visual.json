@@ -1,0 +1,71 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "g2",
+  "position": {
+    "x": 375,
+    "y": 150,
+    "z": 0,
+    "width": 335,
+    "height": 270,
+    "tabOrder": 0
+  },
+  "visual": {
+    "visualType": "pieChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "vw_bi_tablero"
+                    }
+                  },
+                  "Property": "estado_evento"
+                }
+              },
+              "queryRef": "vw_bi_tablero.estado_evento",
+              "nativeQueryRef": "estado_evento"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "vw_bi_tablero"
+                    }
+                  },
+                  "Property": "Eventos"
+                }
+              },
+              "queryRef": "vw_bi_tablero.Eventos",
+              "nativeQueryRef": "Eventos"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Eventos abiertos y cerrados'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

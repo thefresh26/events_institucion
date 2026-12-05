@@ -1,0 +1,13 @@
+{
+	"appId": "co.edu.unibarranquilla.conexionescolar",
+	"appName": "Conexión Escolar",
+	"webDir": "www",
+	"server": {
+		"url": "https://events-institucion.onrender.com",
+		"cleartext": false,
+		"allowNavigation": ["events-institucion.onrender.com", "app.powerbi.com"]
+	},
+	"android": {
+		"allowMixedContent": false
+	}
+}

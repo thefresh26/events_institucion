@@ -1,0 +1,71 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "g4",
+  "position": {
+    "x": 20,
+    "y": 440,
+    "z": 0,
+    "width": 335,
+    "height": 270,
+    "tabOrder": 0
+  },
+  "visual": {
+    "visualType": "clusteredBarChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "vw_bi_tablero"
+                    }
+                  },
+                  "Property": "colegio"
+                }
+              },
+              "queryRef": "vw_bi_tablero.colegio",
+              "nativeQueryRef": "colegio"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "vw_bi_tablero"
+                    }
+                  },
+                  "Property": "Estudiantes inscritos"
+                }
+              },
+              "queryRef": "vw_bi_tablero.Estudiantes inscritos",
+              "nativeQueryRef": "Estudiantes inscritos"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Colegios con más estudiantes (Top 10)'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

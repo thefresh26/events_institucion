@@ -1,0 +1,99 @@
+table vw_bi_tablero
+	column num_evento
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: num_evento
+
+	column evento
+		dataType: string
+		summarizeBy: none
+		sourceColumn: evento
+
+	column categoria
+		dataType: string
+		summarizeBy: none
+		sourceColumn: categoria
+
+	column ciudad
+		dataType: string
+		summarizeBy: none
+		sourceColumn: ciudad
+
+	column departamento
+		dataType: string
+		summarizeBy: none
+		sourceColumn: departamento
+
+	column organizador
+		dataType: string
+		summarizeBy: none
+		sourceColumn: organizador
+
+	column estado_evento
+		dataType: string
+		summarizeBy: none
+		sourceColumn: estado_evento
+
+	column fecha_evento
+		dataType: dateTime
+		summarizeBy: none
+		sourceColumn: fecha_evento
+
+	column periodo
+		dataType: string
+		summarizeBy: none
+		sourceColumn: periodo
+
+	column cupo_colegios
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: cupo_colegios
+
+	column cupo_estudiantes
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: cupo_estudiantes
+
+	column colegio
+		dataType: string
+		summarizeBy: none
+		sourceColumn: colegio
+
+	column estado_inscripcion
+		dataType: string
+		summarizeBy: none
+		sourceColumn: estado_inscripcion
+
+	column estudiantes_inscritos
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: estudiantes_inscritos
+
+	column asistentes
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: asistentes
+
+	measure 'Eventos' = DISTINCTCOUNT(vw_bi_tablero[num_evento])
+		formatString: 0
+
+	measure 'Colegios participantes' = CALCULATE(DISTINCTCOUNT(vw_bi_tablero[colegio]), vw_bi_tablero[estado_inscripcion] = "aceptada")
+		formatString: 0
+
+	measure 'Estudiantes inscritos' = CALCULATE(SUM(vw_bi_tablero[estudiantes_inscritos]), vw_bi_tablero[estado_inscripcion] = "aceptada")
+		formatString: #,0
+
+	measure 'Tasa de asistencia' = DIVIDE(CALCULATE(SUM(vw_bi_tablero[asistentes]), vw_bi_tablero[estado_evento] = "cerrado", vw_bi_tablero[estado_inscripcion] = "aceptada"), CALCULATE(SUM(vw_bi_tablero[estudiantes_inscritos]), vw_bi_tablero[estado_evento] = "cerrado", vw_bi_tablero[estado_inscripcion] = "aceptada"))
+		formatString: 0.0%
+
+	measure 'Inscripciones' = CALCULATE(COUNTROWS(vw_bi_tablero), NOT ISBLANK(vw_bi_tablero[estado_inscripcion]))
+		formatString: 0
+
+	partition vw_bi_tablero = m
+		mode: import
+		source =
+				let
+					Origen = PostgreSQL.Database(Servidor, Base),
+					Vista = Origen{[Schema="public",Item="vw_bi_tablero"]}[Data]
+				in
+					Vista
