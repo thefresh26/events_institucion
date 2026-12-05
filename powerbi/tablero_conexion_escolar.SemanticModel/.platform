@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "tablero_conexion_escolar"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "40da197c-dd5e-45c8-b974-b77e96becffc"
+  }
+}

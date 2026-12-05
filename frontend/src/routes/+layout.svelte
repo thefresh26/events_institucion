@@ -30,7 +30,9 @@
 		mis_estudiantes: ['/estudiantes', 'Estudiantes'],
 		pqrs: ['/pqrs', 'PQRS'],
 		comunicados: ['/comunicados', 'Comunicados'],
-		valoraciones: ['/valoraciones', 'Valoraciones']
+		valoraciones: ['/valoraciones', 'Valoraciones'],
+		informes: ['/informes', 'Informes'],
+		tablero: ['/tablero', 'Tablero']
 	};
 	const menu = $derived(
 		Object.entries(RUTAS).filter(([k]) => sesion.usuario?.modulos.includes(k)).map(([, v]) => v)

@@ -1,0 +1,19 @@
+model Model
+	culture: es-CO
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	discourageImplicitMeasures
+	sourceQueryCulture: es-MX
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation PBI_QueryOrder = ["vw_bi_tablero","Servidor","Base"]
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table vw_bi_tablero
+ref table DateTableTemplate_4b23b74c-0050-40bf-a9f2-052ebff7c804
+ref table LocalDateTable_39615450-5920-4001-810a-40d1a351cf28
+

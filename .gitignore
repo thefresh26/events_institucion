@@ -8,9 +8,11 @@ node_modules/
 *.log
 .pytest_cache/
 *.db
-frontend/build/
-frontend/.svelte-kit/
+**/frontend/build/
+**/frontend/.svelte-kit/
 desktop.ini
 
 # archivos temporales de Vite
 *.timestamp-*.mjs
+
+_archivo/

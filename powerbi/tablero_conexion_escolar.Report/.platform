@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "tablero_conexion_escolar"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "164a487c-85e0-435e-b5fd-680ab9225418"
+  }
+}

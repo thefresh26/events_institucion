@@ -5,6 +5,9 @@ MODULOS_ADMIN = {"usuarios": "Gestión de usuarios", "roles": "Roles y módulos"
 # Pantallas de la API auxiliar (Express): las ven los 3 roles; el administrador puede quitarlas desde "Roles y módulos"
 MODULOS_AUX = {"pqrs": "Peticiones, quejas, reclamos y sugerencias", "comunicados": "Comunicados de la plataforma",
                "valoraciones": "Valoraciones de los eventos"}
+# Modulos del RA1: informes (reportes con PDF/Excel/correo) lo ven los 3 roles; el tablero de Power BI, administrador y organizador
+MODULOS_RA1 = {"informes": ("Informes: reportes en PDF, Excel y correo", ("administrador", "organizador", "colegio")),
+               "tablero": ("Tablero de indicadores (Power BI)", ("administrador", "organizador"))}
 ROLES = ("administrador", "organizador", "colegio")
 
 
@@ -56,3 +59,10 @@ class AdminRepository:
                     SELECT r.id, m.id FROM rol r, modulo m WHERE r.nombre = ANY(%s) AND m.nombre = %s
                     ON CONFLICT (id_rol, id_modulo) DO NOTHING;
                 """, (list(ROLES), nombre))
+            for nombre, (descripcion, roles) in MODULOS_RA1.items():
+                cursor.execute("INSERT INTO modulo (nombre, descripcion) VALUES (%s, %s) ON CONFLICT (nombre) DO NOTHING;", (nombre, descripcion))
+                cursor.execute("""
+                    INSERT INTO modulo_por_rol (id_rol, id_modulo)
+                    SELECT r.id, m.id FROM rol r, modulo m WHERE r.nombre = ANY(%s) AND m.nombre = %s
+                    ON CONFLICT (id_rol, id_modulo) DO NOTHING;
+                """, (list(roles), nombre))

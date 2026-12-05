@@ -593,3 +593,97 @@ def test_colegio_cancela_inscripcion_pendiente():
     assert sql("SELECT estado FROM inscripcion WHERE id = %s", iid)[0]["estado"] is False
     assert col.delete(f"{API}/colegio/inscripciones/{iid}").status_code == 404      # ya cancelada
     assert col.post(f"{API}/colegio/eventos/{eid}/inscripcion", json={"estudiantes": [e1]}).status_code == 201  # puede volver a inscribirse
+
+
+# ---------------- Reportes (RA1): busqueda con filtros, alcance por rol, PDF/Excel y correo ----------------
+def test_reportes_alcance_filtros_y_archivos():
+    org1, org2, adm = organizador("org181@x.co", "781000001"), organizador("org182@x.co", "781000002"), admin()
+    col1, _ = colegio_de(org1, "rector181@x.co", "681000001")
+    col2, _ = colegio_de(org2, "rector182@x.co", "681000002")
+    e1, e2 = publicar(org1, adm), publicar(org2, adm)
+    assert col1.post(f"{API}/colegio/eventos/{e1}/inscripcion", json={"estudiantes": [estudiante(col1, "6100000001")]}).status_code == 201
+    assert col2.post(f"{API}/colegio/eventos/{e2}/inscripcion", json={"estudiantes": [estudiante(col2, "6100000002")]}).status_code == 201
+    base = f"{API}/reportes/inscripciones"
+    assert adm.get(base).json()["total"] >= 2                      # el administrador ve todo
+    assert org1.get(base).json()["total"] == 1                     # el organizador, solo sus eventos
+    assert col2.get(base).json()["total"] == 1                     # el colegio, solo sus inscripciones
+    fila = org1.get(base).json()["filas"][0]
+    assert not any(k.startswith("id") for k in fila)               # ningun identificador interno sale al usuario
+    assert org1.get(f"{base}?estado=aceptada").json()["total"] == 0 and org1.get(f"{base}?estado=pendiente").json()["total"] == 1
+    assert org1.get(f"{base}?categoria=Ciencia&ciudad=Bogota&desde=2000-01-01&hasta=2100-01-01").json()["total"] == 1   # 4 criterios
+    assert org1.get(f"{base}?desde=2100-01-01&hasta=2000-01-01").status_code == 422                                     # rango invertido
+    assert org1.get(f"{base}?estado=otro").status_code == 422
+    assert org1.get(f"{base}?q=%27%20OR%201%3D1%20--").json()["total"] == 0                                             # inyeccion SQL inofensiva
+    pdf = org1.get(f"{base}/exportar?formato=pdf")
+    assert pdf.status_code == 200 and pdf.content.startswith(b"%PDF")
+    xlsx = org1.get(f"{base}/exportar?formato=xlsx")
+    assert xlsx.status_code == 200 and xlsx.content.startswith(b"PK")
+    assert org1.get(f"{base}/exportar?formato=doc").status_code == 422
+    assert TestClient(app).get(base).status_code == 401
+    assert "exportar_reporte_pdf" in [f["accion"] for f in sql("SELECT accion FROM auditoria WHERE tabla = 'inscripcion'")]
+    # el correo sin SMTP configurado responde 503 (y no filtra detalles); con direccion invalida, 422
+    assert org1.post(f"{base}/enviar", json={"formato": "pdf", "correo": "a@b.co"}).status_code == 503
+    assert org1.post(f"{base}/enviar", json={"formato": "pdf", "correo": "no-es-correo"}).status_code == 422
+
+
+def test_reportes_correo_con_adjunto(monkeypatch):
+    """Con SMTP configurado (variables de entorno) el reporte sale como adjunto. Se usa un SMTP falso: no se envia correo real."""
+    import smtplib
+    from app.core.config import settings
+    enviados = []
+
+    class SMTPFalso:
+        def __init__(self, host, puerto, timeout=None): enviados.append(("conecta", host, puerto))
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+        def starttls(self): enviados.append(("starttls",))
+        def login(self, u, c): enviados.append(("login", u))
+        def send_message(self, msg): enviados.append(("mensaje", msg))
+
+    monkeypatch.setattr(smtplib, "SMTP", SMTPFalso)
+    for k, v in dict(smtp_host="smtp.prueba.co", smtp_usuario="envia@prueba.co", smtp_clave="x", smtp_remitente="").items():
+        monkeypatch.setattr(settings, k, v)
+    org = organizador("org183@x.co", "781000003")
+    r = org.post(f"{API}/reportes/inscripciones/enviar", json={"formato": "xlsx", "correo": "destino@prueba.co"})
+    assert r.status_code == 200, r.text
+    assert ("starttls",) in enviados and ("login", "envia@prueba.co") in enviados      # conexion cifrada antes de autenticar
+    msg = [e[1] for e in enviados if e[0] == "mensaje"][0]
+    assert msg["To"] == "destino@prueba.co" and "Reporte" in msg["Subject"]
+    adj = list(msg.iter_attachments())
+    assert len(adj) == 1 and adj[0].get_filename() == "reporte_inscripciones.xlsx" and adj[0].get_content().startswith(b"PK")
+
+
+def test_tablero_powerbi_solo_url_permitida_y_roles(monkeypatch):
+    from app.core.config import settings
+    org = organizador("org185@x.co", "781000005")
+    col, _ = colegio_de(org, "rector184@x.co", "681000004")
+    assert col.get(f"{API}/tablero").status_code == 403                    # el colegio no ve el tablero
+    assert TestClient(app).get(f"{API}/tablero").status_code == 401
+    monkeypatch.setattr(settings, "powerbi_url", "https://sitio-malicioso.example/x")
+    assert org.get(f"{API}/tablero").json() == {"url": ""}                 # solo se incrusta app.powerbi.com
+    monkeypatch.setattr(settings, "powerbi_url", "https://app.powerbi.com/view?r=abc")
+    assert org.get(f"{API}/tablero").json() == {"url": "https://app.powerbi.com/view?r=abc"}
+    assert "frame-src https://app.powerbi.com" in org.get(f"{API}/tablero").headers["content-security-policy"]
+
+
+def test_reportes_correo_limite_por_hora(monkeypatch):
+    """El sexto correo del mismo usuario en una hora responde 429 (limite anti-spam)."""
+    import smtplib
+    from app.core.config import settings
+
+    class SMTPFalso:
+        def __init__(self, host, puerto, timeout=None): pass
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+        def starttls(self): pass
+        def login(self, u, c): pass
+        def send_message(self, msg): pass
+
+    monkeypatch.setattr(smtplib, "SMTP", SMTPFalso)
+    for k, v in dict(smtp_host="smtp.prueba.co", smtp_usuario="envia@prueba.co", smtp_clave="x", smtp_remitente="").items():
+        monkeypatch.setattr(settings, k, v)
+    org = organizador("org184@x.co", "781000004")
+    url = f"{API}/reportes/inscripciones/enviar"
+    cuerpo = {"formato": "xlsx", "correo": "destino@prueba.co"}
+    assert [org.post(url, json=cuerpo).status_code for _ in range(5)] == [200] * 5
+    assert org.post(url, json=cuerpo).status_code == 429
