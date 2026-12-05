@@ -22,6 +22,7 @@ class Settings(BaseSettings):
     smtp_clave: str = ""
     smtp_remitente: str = ""
     smtp_ssl: bool = False
+    brevo_api_key: str = ""  # alternativa a SMTP: API web de Brevo (Render gratis bloquea SMTP)
     # Tablero de Power BI (URL de incrustacion). Vacio = el modulo explica que falta publicarlo.
     powerbi_url: str = ""
     docs_habilitada: bool = True  # Swagger en /docs (necesario para demostrar los endpoints)
