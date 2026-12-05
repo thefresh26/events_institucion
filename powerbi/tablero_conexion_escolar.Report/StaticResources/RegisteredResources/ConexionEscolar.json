@@ -1,0 +1,16 @@
+{
+  "name": "ConexionEscolar",
+  "dataColors": [
+    "#1a5589",
+    "#d9b45b",
+    "#123c63",
+    "#6fa3d1",
+    "#b8923a",
+    "#0d2540",
+    "#9fbdd8",
+    "#8a5500"
+  ],
+  "background": "#FFFFFF",
+  "foreground": "#0f2236",
+  "tableAccent": "#1a5589"
+}

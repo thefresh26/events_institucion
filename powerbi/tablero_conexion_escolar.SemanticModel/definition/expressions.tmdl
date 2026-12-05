@@ -1,3 +1,10 @@
-expression Servidor = "REEMPLAZAR-con-el-host-de-Neon.neon.tech" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+expression Servidor = "ep-blue-surf-b4fmsnm4.c-6.us-east-2.aws.neon.tech" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 6e54abe1-b49f-4360-aeac-f0d38bfbcfa9
+
+	annotation PBI_ResultType = Text
 
 expression Base = "neondb" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 10dd57bd-a2af-4af6-84e5-8e4bb4c61f41
+
+	annotation PBI_ResultType = Text
+

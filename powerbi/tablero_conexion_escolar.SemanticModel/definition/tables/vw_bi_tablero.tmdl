@@ -1,93 +1,133 @@
 table vw_bi_tablero
+	lineageTag: 8bda82b9-0175-4bb2-bd9f-5b68efa9ba37
+
+	measure Eventos = DISTINCTCOUNT(vw_bi_tablero[num_evento])
+		formatString: 0
+		lineageTag: 0fb0c447-504b-4641-86a0-46fe716ccaa0
+
+	measure 'Colegios participantes' = CALCULATE(DISTINCTCOUNT(vw_bi_tablero[colegio]), vw_bi_tablero[estado_inscripcion] = "aceptada")
+		formatString: 0
+		lineageTag: 903a5bce-aff8-4ed4-b9bf-eb9b49af0961
+
+	measure 'Estudiantes inscritos' = CALCULATE(SUM(vw_bi_tablero[estudiantes_inscritos]), vw_bi_tablero[estado_inscripcion] = "aceptada")
+		formatString: #,0
+		lineageTag: 83d41a47-e696-4877-9592-0f32d5b933df
+
+	measure 'Tasa de asistencia' = DIVIDE(CALCULATE(SUM(vw_bi_tablero[asistentes]), vw_bi_tablero[estado_evento] = "cerrado", vw_bi_tablero[estado_inscripcion] = "aceptada"), CALCULATE(SUM(vw_bi_tablero[estudiantes_inscritos]), vw_bi_tablero[estado_evento] = "cerrado", vw_bi_tablero[estado_inscripcion] = "aceptada"))
+		formatString: 0.0%
+		lineageTag: c906a7bd-11c7-459b-a438-8a97d1c0db13
+
+	measure Inscripciones = CALCULATE(COUNTROWS(vw_bi_tablero), NOT ISBLANK(vw_bi_tablero[estado_inscripcion]))
+		formatString: 0
+		lineageTag: cfa92590-84db-471e-8f04-5966aaf4091d
+
 	column num_evento
 		dataType: int64
-		summarizeBy: none
+		lineageTag: 7f2ec633-9c78-4183-962d-4714af051b9c
+		summarizeBy: sum
 		sourceColumn: num_evento
+
+		annotation SummarizationSetBy = Automatic
 
 	column evento
 		dataType: string
+		lineageTag: fb2bd379-54cb-45ae-b7a0-1e8646d4a4ac
 		summarizeBy: none
 		sourceColumn: evento
 
 	column categoria
 		dataType: string
+		lineageTag: 781651e0-00c2-4ce3-acb5-39028d080539
 		summarizeBy: none
 		sourceColumn: categoria
 
 	column ciudad
 		dataType: string
+		lineageTag: 8f8576c8-d1e6-41d5-9e3a-d0fe661e7a44
 		summarizeBy: none
 		sourceColumn: ciudad
 
 	column departamento
 		dataType: string
+		lineageTag: 42949854-c8d6-4886-b823-893aa10161b3
 		summarizeBy: none
 		sourceColumn: departamento
 
 	column organizador
 		dataType: string
+		lineageTag: ae60d4ef-428b-4eb6-bb83-6080600881ef
 		summarizeBy: none
 		sourceColumn: organizador
 
 	column estado_evento
 		dataType: string
+		lineageTag: f514b8cd-b4cc-4e54-b155-1e9572573745
 		summarizeBy: none
 		sourceColumn: estado_evento
 
 	column fecha_evento
 		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 2a41b051-5f40-498c-93cb-66cde1d12408
 		summarizeBy: none
 		sourceColumn: fecha_evento
 
+		variation Variation
+			isDefault
+			relationship: fe1ab92a-5e31-4b60-bced-dd1c6adb9d00
+			defaultHierarchy: LocalDateTable_39615450-5920-4001-810a-40d1a351cf28.'Jerarquía de fechas'
+
+		annotation UnderlyingDateTimeDataType = Date
+
 	column periodo
 		dataType: string
+		lineageTag: 396643ba-fc18-4ca9-bdc6-79d9a0753174
 		summarizeBy: none
 		sourceColumn: periodo
 
 	column cupo_colegios
 		dataType: int64
-		summarizeBy: none
+		lineageTag: 59651143-f1f2-4b74-8d61-5d737d39cdaa
+		summarizeBy: sum
 		sourceColumn: cupo_colegios
+
+		annotation SummarizationSetBy = Automatic
 
 	column cupo_estudiantes
 		dataType: int64
-		summarizeBy: none
+		lineageTag: f3aecee8-1828-4b2f-bbfe-a6e98fc4d0ba
+		summarizeBy: sum
 		sourceColumn: cupo_estudiantes
+
+		annotation SummarizationSetBy = Automatic
 
 	column colegio
 		dataType: string
+		lineageTag: 2f6f4af7-a5d3-4062-bed3-9fb1c5a0695d
 		summarizeBy: none
 		sourceColumn: colegio
 
 	column estado_inscripcion
 		dataType: string
+		lineageTag: b67e0b5f-3717-4e12-b2b8-c2db7037047a
 		summarizeBy: none
 		sourceColumn: estado_inscripcion
 
 	column estudiantes_inscritos
 		dataType: int64
-		summarizeBy: none
+		lineageTag: 70bdca78-3c39-4cc2-905a-21b1d2024417
+		summarizeBy: sum
 		sourceColumn: estudiantes_inscritos
+
+		annotation SummarizationSetBy = Automatic
 
 	column asistentes
 		dataType: int64
-		summarizeBy: none
+		lineageTag: 79ba69b4-9238-4525-99d1-e6ce7e8a4e91
+		summarizeBy: sum
 		sourceColumn: asistentes
 
-	measure 'Eventos' = DISTINCTCOUNT(vw_bi_tablero[num_evento])
-		formatString: 0
-
-	measure 'Colegios participantes' = CALCULATE(DISTINCTCOUNT(vw_bi_tablero[colegio]), vw_bi_tablero[estado_inscripcion] = "aceptada")
-		formatString: 0
-
-	measure 'Estudiantes inscritos' = CALCULATE(SUM(vw_bi_tablero[estudiantes_inscritos]), vw_bi_tablero[estado_inscripcion] = "aceptada")
-		formatString: #,0
-
-	measure 'Tasa de asistencia' = DIVIDE(CALCULATE(SUM(vw_bi_tablero[asistentes]), vw_bi_tablero[estado_evento] = "cerrado", vw_bi_tablero[estado_inscripcion] = "aceptada"), CALCULATE(SUM(vw_bi_tablero[estudiantes_inscritos]), vw_bi_tablero[estado_evento] = "cerrado", vw_bi_tablero[estado_inscripcion] = "aceptada"))
-		formatString: 0.0%
-
-	measure 'Inscripciones' = CALCULATE(COUNTROWS(vw_bi_tablero), NOT ISBLANK(vw_bi_tablero[estado_inscripcion]))
-		formatString: 0
+		annotation SummarizationSetBy = Automatic
 
 	partition vw_bi_tablero = m
 		mode: import
@@ -97,3 +137,4 @@ table vw_bi_tablero
 					Vista = Origen{[Schema="public",Item="vw_bi_tablero"]}[Data]
 				in
 					Vista
+

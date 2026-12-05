@@ -1,0 +1,5 @@
+relationship fe1ab92a-5e31-4b60-bced-dd1c6adb9d00
+	joinOnDateBehavior: datePartOnly
+	fromColumn: vw_bi_tablero.fecha_evento
+	toColumn: LocalDateTable_39615450-5920-4001-810a-40d1a351cf28.Date
+
