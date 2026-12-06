@@ -30,7 +30,7 @@
 		<p>Procuramos mantener el servicio disponible, sin garantizar que esté libre de interrupciones. Podemos actualizar estos términos y la nueva versión se publicará en esta página.</p>
 
 		<h2>6. Ley aplicable</h2>
-		<p>Estos términos se rigen por las leyes de la República de Colombia. Contacto: [CORREO DE CONTACTO].</p>
+		<p>Estos términos se rigen por las leyes de la República de Colombia. Contacto: santiagohd2005@gmail.com.</p>
 
 	</article>
 	</Card>
